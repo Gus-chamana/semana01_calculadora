@@ -1,20 +1,483 @@
-.calculadora{
-    width: 300px;
-    margin: 50px auto;
-    border: 1px solid #4CAF50;
-    padding: 10px;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+:root {
+    --bg-canvas: hsl(38, 24%, 93%);
+    --bg-canvas-accent: hsl(36, 20%, 88%);
+    --chassis-bg: hsl(220, 14%, 15%);
+    --chassis-surface: hsl(220, 13%, 19%);
+    --chassis-shadow: hsla(220, 25%, 6%, 0.45);
+    --screen-bg: hsl(165, 16%, 12%);
+    --screen-inner-shadow: hsla(165, 30%, 4%, 0.7);
+    --screen-text: hsl(42, 45%, 94%);
+    --screen-muted: hsl(165, 12%, 62%);
+
+    --key-num-bg: hsl(220, 11%, 25%);
+    --key-num-hover: hsl(220, 11%, 30%);
+    --key-num-text: hsl(40, 25%, 95%);
+
+    --key-fn-bg: hsl(220, 10%, 33%);
+    --key-fn-hover: hsl(220, 10%, 38%);
+    --key-fn-text: hsl(40, 20%, 92%);
+
+    --key-clear-bg: hsl(10, 62%, 48%);
+    --key-clear-hover: hsl(10, 66%, 53%);
+    --key-clear-text: hsl(0, 0%, 100%);
+
+    --key-op-bg: hsl(32, 85%, 52%);
+    --key-op-hover: hsl(32, 90%, 57%);
+    --key-op-active-bg: hsl(38, 95%, 92%);
+    --key-op-active-text: hsl(28, 88%, 42%);
+    --key-op-text: hsl(220, 20%, 10%);
+
+    --key-eq-bg: hsl(158, 58%, 40%);
+    --key-eq-hover: hsl(158, 62%, 45%);
+    --key-eq-text: hsl(0, 0%, 100%);
+
+    --text-primary: hsl(220, 18%, 16%);
+    --text-secondary: hsl(220, 10%, 42%);
+
+    --radius-chassis: 26px;
+    --radius-screen: 16px;
+    --radius-key: 14px;
+    --transition-fast: 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme="dark"] {
+    --bg-canvas: hsl(220, 18%, 10%);
+    --bg-canvas-accent: hsl(220, 16%, 13%);
+    --chassis-bg: hsl(220, 15%, 14%);
+    --chassis-surface: hsl(220, 14%, 17%);
+    --chassis-shadow: hsla(220, 40%, 3%, 0.72);
+    --text-primary: hsl(40, 25%, 92%);
+    --text-secondary: hsl(220, 10%, 64%);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 25% 15%, var(--bg-canvas), var(--bg-canvas-accent));
+    color: var(--text-primary);
+    transition: background 260ms ease, color 260ms ease;
+    -webkit-font-smoothing: antialiased;
+}
+
+.app-wrapper {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+}
+
+.app-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+}
+
+.theme-toggle {
+    width: auto;
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    border-radius: 999px;
+    border: 1px solid hsla(220, 15%, 50%, 0.22);
+    background: hsla(0, 0%, 100%, 0.45);
+    color: var(--text-primary);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+[data-theme="dark"] .theme-toggle {
+    background: hsla(220, 15%, 22%, 0.75);
+}
+
+.theme-toggle:hover {
+    transform: translateY(-1px);
+}
+
+.theme-toggle:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* Chasis principal de la calculadora */
+.calculadora {
+    width: 100%;
+    background: linear-gradient(165deg, var(--chassis-surface) 0%, var(--chassis-bg) 100%);
+    border-radius: var(--radius-chassis);
+    padding: 22px;
+    box-shadow:
+        0 26px 52px -14px var(--chassis-shadow),
+        0 8px 18px -6px hsla(220, 30%, 5%, 0.3),
+        inset 0 1px 1px hsla(0, 0%, 100%, 0.12),
+        inset 0 -2px 4px hsla(0, 0%, 0%, 0.4);
+    position: relative;
+}
+
+/* Pantalla digital con historial y resultado */
+.visor {
+    background: var(--screen-bg);
+    border-radius: var(--radius-screen);
+    padding: 16px 18px 14px;
+    margin-bottom: 18px;
+    box-shadow:
+        inset 0 4px 10px var(--screen-inner-shadow),
+        inset 0 0 0 1px hsla(165, 20%, 30%, 0.16),
+        0 1px 0 hsla(0, 0%, 100%, 0.07);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 102px;
+    position: relative;
+    overflow: hidden;
+}
+
+.visor-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 22px;
+}
+
+.operador-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: hsla(32, 85%, 52%, 0.18);
+    color: hsl(34, 92%, 65%);
+    opacity: 0;
+    transform: translateY(-3px);
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.operador-badge.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.expresion {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.86rem;
+    color: var(--screen-muted);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
 }
 
 #pantalla {
-    width: 95%;
-    margin-bottom: 10px;
-    padding: 10px;
-    font-size: 10px;
-} 
+    width: 100%;
+    margin: 6px 0 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--screen-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.1rem;
+    font-weight: 600;
+    text-align: right;
+    letter-spacing: -0.02em;
+    caret-color: transparent;
+    transition: transform 140ms ease, color 140ms ease;
+}
 
-button {
-    width: 23%;
-    padding: 10px;
-    margin: 2px;
-    font-size: 16px;
+#pantalla:disabled {
+    opacity: 1;
+    -webkit-text-fill-color: var(--screen-text);
+}
+
+#pantalla.pop {
+    animation: resultPop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#pantalla.error {
+    color: hsl(8, 82%, 68%);
+    -webkit-text-fill-color: hsl(8, 82%, 68%);
+    font-size: 1.35rem;
+    animation: shakeError 320ms ease;
+}
+
+@keyframes resultPop {
+    0% {
+        transform: scale(0.96);
+        opacity: 0.75;
+    }
+    60% {
+        transform: scale(1.02);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes shakeError {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+}
+
+/* Cuadrícula de botones */
+.botones {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 11px;
+}
+
+button.tecla {
+    width: 100%;
+    margin: 0;
+    height: 58px;
+    border: none;
+    border-radius: var(--radius-key);
+    font-family: 'Inter', sans-serif;
+    font-size: 1.18rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: var(--key-num-bg);
+    color: var(--key-num-text);
+    box-shadow:
+        0 4px 0 hsla(220, 30%, 6%, 0.55),
+        0 6px 12px hsla(220, 30%, 5%, 0.28),
+        inset 0 1px 0 hsla(0, 0%, 100%, 0.11);
+    transition:
+        transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        background-color var(--transition-fast),
+        box-shadow 90ms ease,
+        color var(--transition-fast);
+}
+
+button.tecla:hover {
+    background: var(--key-num-hover);
+    transform: translateY(-1px);
+}
+
+button.tecla:active,
+button.tecla.pressed {
+    transform: translateY(3px);
+    box-shadow:
+        0 1px 0 hsla(220, 30%, 6%, 0.6),
+        0 2px 4px hsla(220, 30%, 5%, 0.25),
+        inset 0 1px 2px hsla(0, 0%, 0%, 0.25);
+}
+
+button.tecla:focus-visible {
+    outline: 2px solid hsl(34, 92%, 62%);
+    outline-offset: 2px;
+}
+
+/* Variantes de teclas */
+button.tecla--num {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+}
+
+button.tecla--fn {
+    background: var(--key-fn-bg);
+    color: var(--key-fn-text);
+    font-size: 1.02rem;
+}
+
+button.tecla--fn:hover {
+    background: var(--key-fn-hover);
+}
+
+button.tecla--clear {
+    background: var(--key-clear-bg);
+    color: var(--key-clear-text);
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+}
+
+button.tecla--clear:hover {
+    background: var(--key-clear-hover);
+}
+
+button.tecla--op {
+    background: var(--key-op-bg);
+    color: var(--key-op-text);
+    font-size: 1.32rem;
+    font-weight: 700;
+}
+
+button.tecla--op:hover {
+    background: var(--key-op-hover);
+}
+
+button.tecla--op.activa {
+    background: var(--key-op-active-bg);
+    color: var(--key-op-active-text);
+    box-shadow:
+        0 2px 0 hsla(32, 70%, 30%, 0.5),
+        inset 0 0 0 2px hsl(32, 85%, 52%);
+}
+
+button.tecla--igual {
+    background: var(--key-eq-bg);
+    color: var(--key-eq-text);
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+button.tecla--igual:hover {
+    background: var(--key-eq-hover);
+}
+
+button.tecla--cero {
+    grid-column: span 2;
+}
+
+/* Panel de historial reciente */
+.historial-panel {
+    background: hsla(0, 0%, 100%, 0.52);
+    backdrop-filter: blur(10px);
+    border: 1px solid hsla(220, 15%, 50%, 0.16);
+    border-radius: 16px;
+    padding: 11px 14px;
+    transition: background 220ms ease;
+}
+
+[data-theme="dark"] .historial-panel {
+    background: hsla(220, 15%, 16%, 0.72);
+    border-color: hsla(220, 15%, 65%, 0.12);
+}
+
+.historial-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+
+.historial-limpiar {
+    width: auto;
+    margin: 0;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.historial-limpiar:hover {
+    color: var(--text-primary);
+    background: hsla(220, 15%, 50%, 0.14);
+}
+
+.historial-lista {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 92px;
+    overflow-y: auto;
+}
+
+.historial-vacio {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+.historial-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: background var(--transition-fast), transform var(--transition-fast);
+    animation: slideIn 180ms ease;
+}
+
+.historial-item:hover {
+    background: hsla(220, 15%, 50%, 0.12);
+    transform: translateX(2px);
+}
+
+.historial-item .hist-exp {
+    color: var(--text-secondary);
+}
+
+.historial-item .hist-res {
+    font-weight: 600;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.atajos-hint {
+    text-align: center;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 400px) {
+    .calculadora {
+        padding: 16px;
+        border-radius: 22px;
+    }
+
+    button.tecla {
+        height: 52px;
+        font-size: 1.08rem;
+    }
+
+    #pantalla {
+        font-size: 1.8rem;
+    }
 }

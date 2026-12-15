@@ -3,37 +3,72 @@
 Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
 Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
 -->
-<html>
+<html lang="es">
     <head>
-        <title>Calculadora</title>
+        <title>Calculadora Interactiva</title>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Calculadora web moderna e interactiva con historial de operaciones, soporte de teclado y modo oscuro.">
         <link rel="stylesheet" type="text/css" href="style.css">
     </head>
     <body>
-        <div class="calculadora"> <!-- Calculadora Nueva 2025-->
-            <input type="text" id="pantalla" disabled>
-            <div class="botones">
-                <button onclick="agregarNúmero('7')">7</button>
-                <button onclick="agregarNúmero('8')">8</button>
-                <button onclick="agregarNúmero('9')">9</button>
-                <button onclick="agregarOperador('+')">+</button>
-                <button onclick="agregarNúmero('4')">4</button>
-                <button onclick="agregarNúmero('5')">5</button>
-                <button onclick="agregarNúmero('6')">6</button>
-                <button onclick="agregarOperador('-')">-</button>
-                <button onclick="agregarNúmero('1')">1</button>
-                <button onclick="agregarNúmero('2')">2</button>
-                <button onclick="agregarNúmero('3')">3</button>
-                <button onclick="agregarOperador('*')">*</button>
-                <button onclick="agregarNúmero('0')">0</button>
-                <button onclick="agregarNúmero('.')">.</button>
-                <button onclick="calular()">=</button>
-                <button onclick="agregarOperador()">/</button>
-                <button onclick="limpiarPantalla()">C</button>
-            </div>
-              
-        </div>
+        <main class="app-wrapper">
+            <header class="app-header">
+                <h1 class="app-title">Calculadora</h1>
+                <button type="button" id="btn-tema" class="theme-toggle" onclick="alternarTema()" aria-label="Alternar modo oscuro">
+                    Modo oscuro
+                </button>
+            </header>
+
+            <section class="calculadora" aria-label="Calculadora"> <!-- Calculadora Nueva 2025-->
+                <div class="visor">
+                    <div class="visor-top">
+                        <span id="operador-badge" class="operador-badge" aria-hidden="true"></span>
+                        <div id="expresion" class="expresion" aria-live="polite"></div>
+                    </div>
+                    <input type="text" id="pantalla" value="0" aria-label="Pantalla de resultados" disabled>
+                </div>
+
+                <div class="botones">
+                    <button type="button" id="btn-clear" class="tecla tecla--clear" data-key="Escape" onclick="limpiarPantalla()">AC</button>
+                    <button type="button" id="btn-borrar" class="tecla tecla--fn" data-key="Backspace" onclick="borrarUltimo()" title="Borrar último dígito">⌫</button>
+                    <button type="button" id="btn-porcentaje" class="tecla tecla--fn" data-key="%" onclick="calcularPorcentaje()" title="Porcentaje">%</button>
+                    <button type="button" id="btn-div" class="tecla tecla--op" data-op="/" data-key="/" onclick="agregarOperador('/')">÷</button>
+
+                    <button type="button" id="btn-7" class="tecla tecla--num" data-key="7" onclick="agregarNumero('7')">7</button>
+                    <button type="button" id="btn-8" class="tecla tecla--num" data-key="8" onclick="agregarNumero('8')">8</button>
+                    <button type="button" id="btn-9" class="tecla tecla--num" data-key="9" onclick="agregarNumero('9')">9</button>
+                    <button type="button" id="btn-mul" class="tecla tecla--op" data-op="*" data-key="*" onclick="agregarOperador('*')">×</button>
+
+                    <button type="button" id="btn-4" class="tecla tecla--num" data-key="4" onclick="agregarNumero('4')">4</button>
+                    <button type="button" id="btn-5" class="tecla tecla--num" data-key="5" onclick="agregarNumero('5')">5</button>
+                    <button type="button" id="btn-6" class="tecla tecla--num" data-key="6" onclick="agregarNumero('6')">6</button>
+                    <button type="button" id="btn-sub" class="tecla tecla--op" data-op="-" data-key="-" onclick="agregarOperador('-')">−</button>
+
+                    <button type="button" id="btn-1" class="tecla tecla--num" data-key="1" onclick="agregarNumero('1')">1</button>
+                    <button type="button" id="btn-2" class="tecla tecla--num" data-key="2" onclick="agregarNumero('2')">2</button>
+                    <button type="button" id="btn-3" class="tecla tecla--num" data-key="3" onclick="agregarNumero('3')">3</button>
+                    <button type="button" id="btn-add" class="tecla tecla--op" data-op="+" data-key="+" onclick="agregarOperador('+')">+</button>
+
+                    <button type="button" id="btn-0" class="tecla tecla--num tecla--cero" data-key="0" onclick="agregarNumero('0')">0</button>
+                    <button type="button" id="btn-dot" class="tecla tecla--num" data-key="." onclick="agregarNumero('.')">.</button>
+                    <button type="button" id="btn-eq" class="tecla tecla--igual" data-key="Enter" onclick="calcular()">=</button>
+                </div>
+            </section>
+
+            <section class="historial-panel" aria-label="Historial reciente">
+                <div class="historial-header">
+                    <span>Historial</span>
+                    <button type="button" id="btn-limpiar-historial" class="historial-limpiar" onclick="limpiarHistorial()">Limpiar</button>
+                </div>
+                <ul id="historial-lista" class="historial-lista">
+                    <li class="historial-vacio">Sin operaciones recientes</li>
+                </ul>
+            </section>
+
+            <p class="atajos-hint">También puedes usar tu teclado numérico, Enter y Esc</p>
+        </main>
+
         <script src="script.js"></script>
     </body>
 </html>
